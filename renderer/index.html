@@ -45,9 +45,6 @@
         <button class="tab" data-tab="calendar" title="Calendar">
           <svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>
         </button>
-        <button class="tab" data-tab="ai" title="Claude usage">
-          <svg viewBox="0 0 24 24"><path d="M10 3l1.6 4.4L16 9l-4.4 1.6L10 15l-1.6-4.4L4 9l4.4-1.6z"/><path d="M18 14l.8 2.2L21 17l-2.2.8L18 20l-.8-2.2L15 17l2.2-.8z"/></svg>
-        </button>
         <button class="tab" data-tab="today" title="Today: to-dos and notes">
           <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.7 2.7L16 9.5"/></svg>
           <span class="badge" id="todayBadge"></span>
@@ -173,15 +170,6 @@
             <div class="cb-text">Finish signing in on the Google page that just opened. This closes by itself when you are done (it gives up after 5 minutes).</div>
             <button class="pill-btn" id="calCancelSign">Cancel</button>
           </div>
-        </div>
-      </section>
-
-      <!-- AI USAGE -->
-      <section class="page" id="p-ai">
-        <div class="col ai-claude">
-          <div class="col-title"><span id="aiClTitle">Claude</span><span class="ai-upd" id="aiClUpd"></span></div>
-          <div id="aiClRows"></div>
-          <div class="empty" id="aiClEmpty">Claude usage appears after a Claude session refreshes your dashboard.</div>
         </div>
       </section>
 

@@ -29,7 +29,7 @@ If nothing happens, see "Troubleshooting" below.
   Click the little gear to change the minutes. The circles show how many rounds you finished in this cycle.
 - **System**: RAM, CPU and battery with colored bars (green is fine, amber is busy, red is a problem),
   plus the 3 apps using the most memory. Handy when your computer feels slow.
-- Top-right icons switch pages: **Calendar**, **Claude usage**, **Today** (to-dos and notes), **Shelf** (files) and **Notifications**.
+- Top-right icons switch pages: **Calendar**, **Today** (to-dos and notes), **Shelf** (files) and **Notifications**.
 
 **Shelf**: drag files onto the pill. They are parked there (Notchy only remembers where they are, it does not copy them).
 Drag them back out into any folder or app. Click the x to remove one, or "Clear" to empty the shelf.
@@ -143,21 +143,6 @@ and 4 tall, glued to the top edge) while that window is in front:
 - Full-screen apps and videos still hide Notchy completely, as before.
 - Turn it off in the panel: gear icon on the Focus card > **Pill > Thin line mode**. Then the normal pill always stays.
 
-## AI usage page
-
-Click the sparkle icon in the panel (Claude usage).
-
-- **Claude**: your Claude Pro limits, as bars: **5-hour** and **This week** (percent used and "resets in ..."). Green is under 60%, amber
-  under 85%, red above. The pill also pops open once when the 5-hour limit passes 80% and once at 95%.
-  The numbers come from a small file, `C:\Users\<you>\.claude\usage\claude-plan.json`, which Claude refreshes **the last time a Claude session
-  updated your dashboard (about every 6 hours of active use)**, so the numbers can be a bit behind. The "Updated ... ago" line shows how old they are
-  (amber after 12 hours). If a limit has already reset since then, it shows "reset - waiting for update". Without that file the page says
-  that Claude usage appears after a Claude session refreshes your dashboard.
-- A limit without a reset time (for example a 5-hour window that has not started yet) just shows its percent, without a countdown.
-- The page no longer shows time spent in an app. The code that adds up the time spent in an app is still
-  there but switched off: add a line to `TRACKED_APPS` (top of the "AI usage" part of `main.js`), for example
-  `{ name: 'Cursor', process: 'Cursor' }`, to track an app again. While the list is empty, Notchy does no tracking and writes no file.
-
 ## Show notifications only in Notchy
 
 Notchy shows every Windows notification in the notch and keeps the last 30 on the Notifications page.
@@ -224,10 +209,9 @@ Notchy is built to stay small, because the laptop is often short on memory. What
 - Measuring switches (only for testing): environment variable `NOTCHY_EXP` with `gpu` (turn hardware acceleration back on),
   `nonetin`. Calendar testing aids: `NOTCHY_FAKE_CAL=1` (fake calendars and events, no network), `NOTCHY_FAKE_CAL_SOON=<minutes>`
   (when the fake "next event" starts), `NOTCHY_FORCE_TAB=calendar`.
-- The thin-line mode, the full-screen check and the (optional) app-time tracking use one extra cheap check in the helper once per second (foreground window, idle time, locked screen:
+- The thin-line mode and the full-screen check use one extra cheap check in the helper once per second (foreground window, idle time, locked screen:
   a few Win32 calls, only a line is printed when something changes). The window stays click-through in line mode; the cursor poll just
   waits for 300 ms of resting on the line. More testing aids: `NOTCHY_FORCE_THIN=1`, `NOTCHY_FORCE_SETTINGS=1`, `NOTCHY_DEBUG=<file>` (logs
-  state changes), `NOTCHY_FAKE_FG="<process>"` (pretends that app is in front, 60x speed, writes `usage-time.test.json`; needs the app in `TRACKED_APPS`),
-  `NOTCHY_CLAUDE_FILE=<file>`, and `NOTCHY_EXP=nothin` (never shrink).
+  state changes), and `NOTCHY_EXP=nothin` (never shrink).
 - A smaller compiled version of `winbridge.ps1` (C#) was tried and worked, but Windows' Smart App Control on this PC blocks
   freshly built unsigned programs, so it was dropped and `winbridge.ps1` stays.

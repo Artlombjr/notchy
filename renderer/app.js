@@ -7,7 +7,6 @@
     mode: 'collapsed',
     hover: false,
     thin: false, // a maximized window is in front: the collapsed pill shrinks to a slim line
-    ai: { claude: null, time: null },
     dragging: 0,
     forced: false,
     visible: true,
@@ -68,7 +67,6 @@
     document.body.classList.add('mode-' + m);
     syncUi();
     if (m === 'expanded') { renderSys(); updateTodayBadge(); }
-    aiLive();
     calLive();
     if (m === 'collapsed') pumpPeek(); // a waiting peek shows as soon as the pill is idle again (no polling timer)
     if (m !== 'expanded') { $('settings').classList.remove('on'); if (S.tab === 'today' && document.activeElement && document.activeElement.blur) document.activeElement.blur(); updateTodayBadge(); }
@@ -543,12 +541,6 @@
     }).catch(() => {});
   }
 
-  function fmtMins(n) {
-    n = Math.max(0, Math.round(n));
-    const h = Math.floor(n / 60);
-    return h ? h + 'h ' + pad(n % 60) + 'm' : n + 'm';
-  }
-
   // ================================================================ volume + brightness
   const ICON = {
     spk: '<path fill="currentColor" d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/>',
@@ -732,95 +724,6 @@
   $('hudIcon').onclick = toggleMute;
   $('sVolIc').onclick = toggleMute;
 
-  // ================================================================ AI usage (Claude plan limits + app time)
-  const fmtLeft = (ms) => {
-    const m = Math.floor(ms / 60000);
-    if (m < 1) return '<1m';
-    const d = Math.floor(m / 1440);
-    const h = Math.floor((m % 1440) / 60);
-    if (d) return d + 'd ' + h + 'h';
-    return h ? h + 'h ' + pad(m % 60) + 'm' : m + 'm';
-  };
-  const fmtAgo = (ms) => {
-    const m = Math.floor(ms / 60000);
-    if (m < 1) return 'just now';
-    if (m < 60) return m + 'm ago';
-    const h = Math.floor(m / 60);
-    return h < 48 ? h + 'h ago' : Math.floor(h / 24) + 'd ago';
-  };
-  function aiLabel(l) {
-    if (/5.?hour/i.test(l)) return '5-hour';
-    if (/week/i.test(l) && /all/i.test(l)) return 'This week';
-    if (/week/i.test(l)) return String(l).replace(/^weekly\s*[^\w]*\s*/i, 'Week · ');
-    return l || 'Limit';
-  }
-  function renderAi() {
-    const c = S.ai.claude;
-    const rows = $('aiClRows');
-    const upd = $('aiClUpd');
-    $('aiClTitle').textContent = c && c.plan ? 'Claude · ' + c.plan : 'Claude';
-    if (!c || !c.windows.length) {
-      rows.innerHTML = '';
-      $('aiClEmpty').style.display = 'block';
-      upd.textContent = '';
-    } else {
-      $('aiClEmpty').style.display = 'none';
-      const now = Date.now();
-      rows.innerHTML = c.windows.map((w) => {
-        // A window without "resetsAt" (e.g. a 5-hour window that has not started) is a normal, valid reading: show its percent, no countdown.
-        const reset = w.resetsAt ? Date.parse(w.resetsAt) : NaN;
-        const stale = isFinite(reset) && reset <= now;
-        const pct = stale ? 0 : Math.round(Number(w.percentUsed) || 0);
-        const note = stale ? 'reset — waiting for update' : isFinite(reset) ? 'resets in ' + fmtLeft(reset - now) : '';
-        return '<div class="meter' + (stale ? ' stale' : '') + '"><div class="m-row"><span>' + esc(aiLabel(w.label)) + ' <small>' + note + '</small></span><b>' + pct + '%</b></div><div class="bar"><i class="' + (stale ? '' : level(pct)) + '" style="width:' + pct + '%"></i></div></div>';
-      }).join('');
-      const t = Date.parse(c.updatedAt);
-      upd.classList.remove('warn-old');
-      if (isFinite(t)) {
-        const age = now - t;
-        const old = age > 12 * 3600000;
-        upd.textContent = 'Updated ' + fmtAgo(age) + (old ? ' · may be behind' : '');
-        if (old) upd.classList.add('warn-old');
-      } else {
-        upd.textContent = '';
-      }
-      if (c.status && c.status !== 'ok') { upd.textContent = 'Status: ' + c.status; upd.classList.add('warn-old'); }
-    }
-
-    const tm = S.ai.time;
-    const box = $('aiTime');
-    if (!box) return; // (the "time in app" card is not in the page while no app is tracked)
-    if (!tm || !tm.apps.length) { box.innerHTML = ''; return; }
-    const letters = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
-    const names = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
-    box.innerHTML = tm.apps.map((a) => {
-      const max = Math.max.apply(null, a.week.concat([60]));
-      const bars = a.week.map((s, i) => {
-        const h = s > 0 ? Math.max(2, Math.round((s / max) * 40)) : 2;
-        return '<div class="d' + (i === tm.todayIndex ? ' today' : '') + '" title="' + names[i] + ' ' + fmtMins(s / 60) + '"><i style="height:' + h + 'px' + (s > 0 ? '' : ';opacity:0.35') + '"></i><span>' + letters[i] + '</span></div>';
-      }).join('');
-      return '<div class="ai-app"><div class="col-title"><span>' + esc(a.name) + ' · time in app</span></div>' +
-        '<div class="ai-big">' + fmtMins(a.today / 60) + '<small>today</small></div>' +
-        '<div class="ai-line"><b>' + fmtMins(a.weekTotal / 60) + '</b> this week</div>' +
-        '<div class="ai-chart">' + bars + '</div></div>';
-    }).join('');
-  }
-  api.onAiUsage((m) => { S.ai.claude = m && m.claude; renderAi(); });
-  api.onUsageTime((m) => { S.ai.time = m; if (S.mode === 'expanded' && S.tab === 'ai') renderAi(); });
-  api.onAiPeek((m) => {
-    const left = fmtLeft(Date.parse(m.resetsAt) - Date.now());
-    pushPeek(m.level >= 95
-      ? { kicker: 'Claude usage', title: '5-hour limit at ' + m.pct + '%', sub: 'Almost out. Resets in ' + left, glyph: '✨', tint: 'rgba(255,90,79,0.25)', ms: 5000 }
-      : { kicker: 'Claude usage', title: '5-hour limit at ' + m.pct + '%', sub: 'Resets in ' + left, glyph: '✨', tint: 'rgba(251,191,36,0.25)', ms: 5000 });
-  });
-  // Countdowns stay live, but only while this page is on screen.
-  let aiTimer = null;
-  function aiLive() {
-    clearTimeout(aiTimer);
-    aiTimer = null;
-    if (S.mode === 'expanded' && S.tab === 'ai') aiTimer = setTimeout(() => { renderAi(); aiLive(); }, 30000);
-  }
-
   // ================================================================ Google Calendar (renderer/calendar.js)
   {
     const cal = window.NotchyCalendar.init({
@@ -862,14 +765,12 @@
     document.querySelectorAll('.tab').forEach((b) => b.classList.toggle('active', b.dataset.tab === t));
     document.querySelectorAll('.page').forEach((p) => p.classList.toggle('active', p.id === 'p-' + t));
     $('settings').classList.remove('on');
-    if (t === 'ai') renderAi();
     if (t !== 'calendar') closeCalForm();
     if (S.tab !== lastTab && document.activeElement && document.activeElement.blur) document.activeElement.blur(); // stops typing mode
     lastTab = S.tab;
     if (t === 'today' && todayInst) { todayInst.onShow(); }
     if (t !== 'today') updateTodayBadge();
     if (t === 'calendar') { renderCalendar(); api.calRefresh(false); }
-    aiLive();
     calLive();
   }
   document.querySelectorAll('.tab').forEach((b) => { b.onclick = () => setTab(b.dataset.tab); });
@@ -934,9 +835,7 @@
     if (init.settings) S.settings = Object.assign(S.settings, init.settings);
     S.shelf = init.shelf || [];
     S.thin = !!init.thin;
-    S.ai.claude = init.claude || null;
     S.cal = init.cal || null;
-    S.ai.time = init.usageTime || null;
     if (init.bridge) {
       S.bridgeUp = !!init.bridge.up;
       if (init.bridge.media) { if (typeof init.bridge.media.thumbnail !== 'string') init.bridge.media.thumbnail = null; S.media = init.bridge.media; S.lastTrack = init.bridge.media.title || ''; }
@@ -970,7 +869,6 @@
     renderSys();
     renderBridgeDependent();
     renderSettingsPop();
-    renderAi();
     renderCalendar();
     syncUi();
     calTick();

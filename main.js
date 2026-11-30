@@ -12,8 +12,6 @@ const { createGcal } = require('./helpers/gcal.js');
 const todayStore = require('./helpers/today-store.js');
 const { createJsonStore } = require('./helpers/json-store.js');
 const { createSystemStats } = require('./helpers/system-stats.js');
-const { createAiUsage } = require('./helpers/ai-usage.js');
-
 // Pin the app identity before ready so userData is always %APPDATA%\notchy (never "Electron"),
 // which keeps google-token.* / settings.json on a stable path across launches.
 try { app.setName('notchy'); } catch (e) { /* ignore */ }
@@ -220,25 +218,6 @@ const { sendStats, scheduleStats, refreshTopApps } = createSystemStats({
   getUiState: () => uiState,
   getWinVisible: () => !!(win && win.isVisible()),
   tune
-});
-
-// ---------------------------------------------------------------- AI usage
-let uiReady = false; // the page has loaded (peeks can be shown)
-const {
-  startUsage,
-  stopUsage,
-  trackerForeground,
-  usageTimeSummary,
-  checkClaudeAlerts,
-  getClaudeUsage
-} = createAiUsage({
-  path,
-  fs,
-  os,
-  send,
-  writeJson,
-  readJson,
-  getUiReady: () => uiReady
 });
 
 // Typing: the window is normally NON-focusable (so Notchy never steals the keyboard). While a text form is open it becomes
@@ -506,7 +485,6 @@ function handleBridgeMessage(msg) {
       fgFull = !!msg.fullscreen;
       updateThin();
       updateFs();
-      trackerForeground(msg);
       break;
     case 'error':
       console.error('[bridge error]', msg.source, msg.message);
@@ -562,7 +540,6 @@ function spawnBridge() {
     updateFs();
     fgCovering = false;
     updateThin();
-    trackerForeground({ process: '', idle: true, locked: false });
     scheduleBridgeRetry();
   };
   child.on('error', (e) => { console.error('Bridge error:', e.message); gone(); });
@@ -646,7 +623,6 @@ function localDay() {
 
 // ---------------------------------------------------------------- IPC
 ipcMain.handle('init', async () => {
-  if (!uiReady) { uiReady = true; setTimeout(checkClaudeAlerts, 3000); }
   return {
   settings,
   shelf: await shelfItems(),
@@ -657,10 +633,8 @@ ipcMain.handle('init', async () => {
   testHud: process.env.NOTCHY_TEST_HUD || '',
   forceSettings: process.env.NOTCHY_FORCE_SETTINGS === '1',
   thin,
-  claude: getClaudeUsage(),
   cal: gcal ? gcal.snapshot() : null,
   forceCalForm: process.env.NOTCHY_FORCE_CAL_FORM === '1',
-  usageTime: usageTimeSummary(),
   showDndPrompt: settings.notifOnlyNotchy !== false && !flags.dndPromptShown,
   saver: { saver, onBattery },
   exp: [...EXP]
@@ -803,7 +777,6 @@ app.on('before-quit', (e) => {
   quitting = true;
   e.preventDefault();
   stopBridge();
-  stopUsage();
   if (gcal) gcal.stop();
   setTimeout(() => app.exit(0), 900);
 });
@@ -834,7 +807,6 @@ app.whenReady().then(() => {
   setTimeout(() => { ecoApply(true); }, 8000);
   setTimeout(() => { sendStats(); scheduleStats(); }, 1500);
   spawnBridge();
-  startUsage();
   startGcal();
   todayStore.register(ipcMain, app.getPath('userData'));
   screen.on('display-metrics-changed', placeWindow);
