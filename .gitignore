@@ -10,3 +10,4 @@ Thumbs.db
 .env.*
 NOTCHY_DEBUG*
 usage-time.test.json
+dist/

@@ -370,16 +370,21 @@ function setAutostart(enabled) {
   const lnk = startupShortcutPath();
   const vbs = startupVbsPath();
   if (on) {
-    if (!fs.existsSync(vbs)) {
+    // Installed build: point straight at Notchy.exe. Dev checkout: use the silent .vbs launcher.
+    const packaged = app.isPackaged;
+    if (!packaged && !fs.existsSync(vbs)) {
       console.error('Start Notchy.vbs missing; cannot enable autostart');
       return false;
     }
+    const target = packaged ? process.execPath : 'wscript.exe';
+    const args = packaged ? '' : '"' + vbs + '"';
+    const workDir = packaged ? path.dirname(process.execPath) : path.dirname(vbs);
     const ps = [
       '$ws = New-Object -ComObject WScript.Shell',
       '$s = $ws.CreateShortcut(' + JSON.stringify(lnk) + ')',
-      '$s.TargetPath = "wscript.exe"',
-      '$s.Arguments = ' + JSON.stringify('"' + vbs + '"'),
-      '$s.WorkingDirectory = ' + JSON.stringify(path.dirname(vbs)),
+      '$s.TargetPath = ' + JSON.stringify(target),
+      '$s.Arguments = ' + JSON.stringify(args),
+      '$s.WorkingDirectory = ' + JSON.stringify(workDir),
       '$s.WindowStyle = 7',
       '$s.Description = "Notchy"',
       '$s.Save()'
