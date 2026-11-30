@@ -6,6 +6,8 @@ Move the mouse onto it and it grows into a full panel.
 
 ## How to start
 
+Project path: `C:\Users\artur\Projects\Notchy` (moved off OneDrive).
+
 1. Open this folder.
 2. Double-click **Start Notchy.vbs**.
 3. A small black pill appears at the top of your screen (no window, no black console box).
