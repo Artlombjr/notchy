@@ -1,0 +1,234 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'">
+<title>Notchy</title>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="today.css">
+</head>
+<body class="mode-collapsed">
+<div id="island">
+
+  <!-- Collapsed pill -->
+  <div class="layer" id="L-collapsed">
+    <div class="c-clock" id="cClock">--:--</div>
+    <div class="c-right" id="cRight"></div>
+    <span class="warn" id="cWarn" title="Something needs attention"></span>
+  </div>
+
+  <!-- Peek (live activity) -->
+  <div class="layer" id="L-peek">
+    <div class="pk-icon" id="pkIcon"></div>
+    <div class="pk-text">
+      <div class="pk-kicker" id="pkKicker"></div>
+      <div class="pk-title" id="pkTitle"></div>
+      <div class="pk-sub" id="pkSub"></div>
+    </div>
+  </div>
+
+  <!-- Volume / brightness popup (HUD) -->
+  <div class="layer" id="L-hud">
+    <button class="hud-ic" id="hudIcon" title="Mute / unmute"><svg id="hudSvg" viewBox="0 0 24 24"></svg></button>
+    <div class="hud-bar" id="hudBar"><i id="hudFill"></i></div>
+    <b class="hud-num" id="hudNum">0</b>
+  </div>
+
+  <!-- Expanded panel -->
+  <div class="layer" id="L-exp">
+    <div class="x-head">
+      <div class="x-date" id="xDate"></div>
+      <div class="tabs">
+        <button class="tab active" data-tab="home" title="Home">
+          <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="2"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2"/></svg>
+        </button>
+        <button class="tab" data-tab="calendar" title="Calendar">
+          <svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>
+        </button>
+        <button class="tab" data-tab="ai" title="Claude usage">
+          <svg viewBox="0 0 24 24"><path d="M10 3l1.6 4.4L16 9l-4.4 1.6L10 15l-1.6-4.4L4 9l4.4-1.6z"/><path d="M18 14l.8 2.2L21 17l-2.2.8L18 20l-.8-2.2L15 17l2.2-.8z"/></svg>
+        </button>
+        <button class="tab" data-tab="today" title="Today: to-dos and notes">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.7 2.7L16 9.5"/></svg>
+          <span class="badge" id="todayBadge"></span>
+        </button>
+        <button class="tab" data-tab="shelf" title="Shelf">
+          <svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+          <span class="badge" id="shelfBadge"></span>
+        </button>
+        <button class="tab" data-tab="notifs" id="tabNotifs" title="Notifications">
+          <svg viewBox="0 0 24 24"><path d="M6 17V11a6 6 0 0 1 12 0v6l1.5 2h-15z"/><path d="M10 21h4"/></svg>
+          <span class="badge" id="notifBadge"></span>
+        </button>
+      </div>
+    </div>
+
+    <div class="x-body">
+      <!-- HOME -->
+      <section class="page active" id="p-home">
+        <div class="col" id="colMedia">
+          <div class="col-title">Now playing</div>
+          <div class="media-main">
+            <div class="art" id="art"><span>&#9835;</span></div>
+            <div class="media-text">
+              <div class="m-title" id="mTitle">Nothing playing</div>
+              <div class="m-artist" id="mArtist"></div>
+            </div>
+          </div>
+          <div class="controls">
+            <button class="ctl" id="bPrev" title="Previous">&#9198;</button>
+            <button class="ctl main" id="bPlay" title="Play / Pause">&#9199;</button>
+            <button class="ctl" id="bNext" title="Next">&#9197;</button>
+          </div>
+        </div>
+
+        <div class="col" id="colPomo">
+          <div class="col-title"><span id="pPhase">Focus</span>
+            <button class="icon-btn" id="bGear" title="Settings">
+              <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg>
+            </button>
+          </div>
+          <div class="ring-wrap">
+            <svg class="ring" viewBox="0 0 100 100">
+              <circle class="ring-bg" cx="50" cy="50" r="44"/>
+              <circle class="ring-fg" id="pRing" cx="50" cy="50" r="44"/>
+            </svg>
+            <div class="ring-time" id="pTime">25:00</div>
+          </div>
+          <div class="p-btns">
+            <button class="pill-btn primary" id="pStart">Start</button>
+            <button class="pill-btn" id="pReset">Reset</button>
+            <button class="pill-btn" id="pSkip">Skip</button>
+          </div>
+          <div class="p-meta"><span class="dots" id="pDots"></span><span id="pToday" style="white-space:nowrap">Today: 0</span></div>
+        </div>
+
+        <div class="col" id="colSys">
+          <div class="col-title">System</div>
+          <div class="meter"><div class="m-row"><span>RAM <small id="sRamTxt"></small></span><b id="sRamPct">--</b></div><div class="bar"><i id="sRamBar"></i></div></div>
+          <div class="meter"><div class="m-row"><span>CPU</span><b id="sCpuPct">--</b></div><div class="bar"><i id="sCpuBar"></i></div></div>
+          <div class="meter"><div class="m-row"><span><span id="sBatLabel">Battery</span> <small id="sBatTxt"></small></span><b id="sBatPct">--</b></div><div class="bar"><i id="sBatBar"></i></div></div>
+          <div class="sliders">
+            <div class="sl-row" id="rowVol"><button class="sl-ic" id="sVolIc" title="Mute / unmute"><svg id="sVolSvg" viewBox="0 0 24 24"></svg></button><div class="sl-track" id="sVolTrack" title="Volume"><i id="sVolFill"></i></div><b id="sVolNum">--</b></div>
+            <div class="sl-row" id="rowBri"><span class="sl-ic" id="sBriIc"><svg id="sBriSvg" viewBox="0 0 24 24"></svg></span><div class="sl-track" id="sBriTrack" title="Brightness"><i id="sBriFill"></i></div><b id="sBriNum">--</b></div>
+          </div>
+          <div class="top-apps" id="sTop"></div>
+        </div>
+      </section>
+
+      <!-- CALENDAR -->
+      <section class="page" id="p-calendar">
+        <div class="pg-head">
+          <div class="col-title" id="calTitle">Calendar</div>
+          <div class="cal-head-r" id="calHeadR">
+            <span class="cal-stat" id="calStat"></span>
+            <button class="link-btn" id="calSignOut">Sign out</button>
+            <button class="pill-btn small primary" id="calNew">+ New event</button>
+          </div>
+        </div>
+        <div class="cal-view" id="cv-agenda">
+          <div class="cal-note" id="calNote"></div>
+          <div class="cal-list" id="calList"></div>
+          <div class="empty" id="calEmpty">Nothing on your calendar this week</div>
+        </div>
+        <div class="cal-view" id="cv-form">
+          <div class="f-grid">
+            <label class="f-title"><span>Title</span><input type="text" id="fTitle" maxlength="300" placeholder="What is happening?" autocomplete="off" spellcheck="false"></label>
+            <label class="f-date"><span>Date</span><input type="date" id="fDate"></label>
+            <label class="f-st"><span>Start</span><input type="time" id="fStart"></label>
+            <label class="f-en"><span>End</span><input type="time" id="fEnd"></label>
+            <div class="f-ad"><span>All day</span><button class="toggle" id="fAllDay" type="button"><i></i></button></div>
+            <label class="f-cal"><span>Calendar</span><select id="fCal"></select></label>
+            <label class="f-loc"><span>Location (optional)</span><input type="text" id="fLoc" maxlength="300" autocomplete="off" spellcheck="false"></label>
+          </div>
+          <div class="f-foot">
+            <div class="f-err" id="fErr"></div>
+            <button class="pill-btn" id="fCancel" type="button">Cancel</button>
+            <button class="pill-btn primary" id="fSave" type="button">Save</button>
+          </div>
+        </div>
+        <div class="cal-view" id="cv-setup">
+          <div class="setup-scroll" id="setupScroll">
+            <div class="setup-intro">To see your Google Calendar here, Notchy needs a free &ldquo;key&rdquo; that only you own. It takes about 5 minutes, once.</div>
+            <div class="stp"><b>1</b><div class="st"><h4>Create a project</h4><p>Sign in with your Gmail, click the project box at the top, choose <i>New project</i>, name it &ldquo;Notchy&rdquo; and click Create.</p></div><button class="pill-btn small" data-open="console">Open Google Cloud Console</button></div>
+            <div class="stp"><b>2</b><div class="st"><h4>Turn on the Calendar API</h4><p>On the page that opens, make sure the Notchy project is selected at the top, then click <i>Enable</i>.</p></div><button class="pill-btn small" data-open="api">Open Calendar API page</button></div>
+            <div class="stp"><b>3</b><div class="st"><h4>Set up the consent screen</h4><p>Choose <i>External</i>, type an app name (Notchy) and your email. Under <i>Test users</i> add your own Gmail. To avoid signing in again every 7 days, click <i>Publish app</i>. Google will warn &ldquo;unverified app&rdquo; when you sign in; that is fine for personal use (Advanced, then Go to Notchy).</p></div><button class="pill-btn small" data-open="consent">Open consent screen</button></div>
+            <div class="stp"><b>4</b><div class="st"><h4>Create the key</h4><p>Open Credentials, click <i>Create credentials</i>, <i>OAuth client ID</i>, choose Application type <i>Desktop app</i>, click Create, then <i>Download JSON</i>.</p></div><button class="pill-btn small" data-open="creds">Open Credentials page</button></div>
+            <div class="stp"><b>5</b><div class="st"><h4>Give the file to Notchy</h4><p>Pick the file you just downloaded (it is copied into Notchy&rsquo;s own folder).</p><div class="st-err" id="setupErr"></div></div><button class="pill-btn small primary" id="chooseClient">Choose the downloaded file&hellip;</button></div>
+            <div class="stp dim"><b>6</b><div class="st"><h4>Sign in</h4><p>After step 5 this screen changes to a Sign in with Google button.</p></div></div>
+          </div>
+        </div>
+        <div class="cal-view" id="cv-signin">
+          <div class="center-box">
+            <div class="cb-title">Connect your Google Calendar</div>
+            <div class="cb-text" id="signinText">Your key file is in place. Sign in to see your events here and add new ones.</div>
+            <div class="st-err" id="signinErr"></div>
+            <button class="pill-btn primary" id="calSignIn">Sign in with Google</button>
+            <button class="link-btn" id="calRedo">Choose a different key file</button>
+          </div>
+        </div>
+        <div class="cal-view" id="cv-wait">
+          <div class="center-box">
+            <div class="cb-title">Waiting for your browser&hellip;</div>
+            <div class="cb-text">Finish signing in on the Google page that just opened. This closes by itself when you are done (it gives up after 5 minutes).</div>
+            <button class="pill-btn" id="calCancelSign">Cancel</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- AI USAGE -->
+      <section class="page" id="p-ai">
+        <div class="col ai-claude">
+          <div class="col-title"><span id="aiClTitle">Claude</span><span class="ai-upd" id="aiClUpd"></span></div>
+          <div id="aiClRows"></div>
+          <div class="empty" id="aiClEmpty">Claude usage appears after a Claude session refreshes your dashboard.</div>
+        </div>
+      </section>
+
+      <!-- TODAY -->
+      <section class="page" id="p-today"><div id="todayHost" style="width:100%;height:100%"></div></section>
+
+      <!-- SHELF -->
+      <section class="page" id="p-shelf">
+        <div class="pg-head"><div class="col-title">File shelf</div><button class="pill-btn small" id="shelfClear">Clear</button></div>
+        <div class="shelf-list" id="shelfList"></div>
+        <div class="empty" id="shelfEmpty">Drop files here to park them. Drag them out again when you need them.</div>
+      </section>
+
+      <!-- NOTIFICATIONS -->
+      <section class="page" id="p-notifs">
+        <div class="pg-head"><div class="col-title">Notifications</div><button class="pill-btn small" id="notifClear">Clear</button></div>
+        <div class="notice" id="notifNotice"></div>
+        <div class="notif-list" id="notifList"></div>
+        <div class="empty" id="notifEmpty">No notifications yet.</div>
+        <div class="tip" id="notifTip"><span>To show notifications only here, turn on Do Not Disturb in Windows.</span> <button class="pill-btn small" id="notifOpenSet">Open settings</button></div>
+      </section>
+    </div>
+
+    <!-- Settings popover -->
+    <div class="settings" id="settings">
+      <div class="set-col">
+        <div class="set-title">Timer lengths (minutes)</div>
+        <div class="set-row"><span>Focus</span><div class="step"><button data-k="focus" data-d="-1">&minus;</button><b id="setFocus">25</b><button data-k="focus" data-d="1">+</button></div></div>
+        <div class="set-row"><span>Short break</span><div class="step"><button data-k="short" data-d="-1">&minus;</button><b id="setShort">5</b><button data-k="short" data-d="1">+</button></div></div>
+        <div class="set-row"><span>Long break</span><div class="step"><button data-k="long" data-d="-1">&minus;</button><b id="setLong">15</b><button data-k="long" data-d="1">+</button></div></div>
+        <div class="set-title">Pill</div>
+        <div class="set-row"><span>Thin line mode</span><button class="toggle" id="setThin" title="When a window fills the screen, shrink the pill to a thin line so it does not cover browser tabs"><i></i></button></div>
+        <button class="pill-btn primary" id="setDone">Done</button>
+      </div>
+      <div class="set-col">
+        <div class="set-title">Popups</div>
+        <div class="set-row"><span>Volume popup</span><button class="toggle" id="setVolPop" title="Show a popup when the volume changes"><i></i></button></div>
+        <div class="set-row"><span>Brightness popup</span><button class="toggle" id="setBriPop" title="Show a popup when the brightness changes"><i></i></button></div>
+        <div class="set-row"><span>Notify only here</span><button class="toggle" id="setNotifOnly" title="Show notifications only in Notchy (needs Do Not Disturb in Windows)"><i></i></button></div>
+        <div class="set-title">Battery saver</div>
+        <div class="set-row"><span>Use less power</span><button class="pill-btn" id="setSaver" title="Auto: slower checks while the laptop runs on battery. Always / Off: force it.">Auto</button></div>
+      </div>
+    </div>
+  </div>
+</div>
+<script src="today.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
+

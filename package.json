@@ -1,0 +1,13 @@
+{
+  "name": "notchy",
+  "version": "1.0.0",
+  "description": "Notchy - a Dynamic-Island style notch for Windows 11",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron ."
+  },
+  "license": "MIT",
+  "devDependencies": {
+    "electron": "^45.5.0"
+  }
+}
