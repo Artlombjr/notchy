@@ -195,7 +195,15 @@ function createWindow() {
   win.webContents.on('console-message', (e) => {
     if (e.level === 'error' || e.level === 'warning') { console.error('[renderer]', e.message); dbg('[renderer] ' + e.message); }
   });
-  win.webContents.on('render-process-gone', (e, d) => console.error('Renderer gone:', d.reason));
+  win.webContents.on('render-process-gone', (e, d) => { console.error('Renderer gone:', d.reason); dbg('renderer gone: ' + d.reason); });
+  win.webContents.on('unresponsive', () => dbg('renderer UNRESPONSIVE'));
+  win.webContents.on('responsive', () => dbg('renderer responsive again'));
+  // Debug only: log every mouse-down the page receives, so "clicks do nothing" can be told apart from "clicks never arrive".
+  if (process.env.NOTCHY_DEBUG) {
+    win.webContents.on('did-finish-load', () => {
+      win.webContents.executeJavaScript("document.addEventListener('mousedown', (e) => console.warn('[dbg] mousedown on ' + (e.target.id || e.target.className || e.target.tagName)), true); 0").catch(() => {});
+    });
+  }
 }
 
 // Click-through on/off. With the 'fwd' experiment the page still gets mouse-move events while click-through.
@@ -298,7 +306,7 @@ function pollMouse() {
       if (inside === ignoring) {
         ignoring = !inside;
         setIgnore(!inside);
-        dbg('click-through=' + ignoring + ' ui=' + uiState + (uiState === 'thin' && inside ? ' (dwell reached, opening)' : ''));
+        dbg('click-through=' + ignoring + ' ui=' + uiState + (uiState === 'thin' && inside ? ' (dwell reached, opening)' : '') + ' cursor=' + p.x + ',' + p.y + ' win=' + b.x + ',' + b.y + ' focusable=' + win.isFocusable());
       }
       if (inside !== lastInside) {
         lastInside = inside;
@@ -488,6 +496,7 @@ function handleBridgeMessage(msg) {
     case 'foreground':
       fgCovering = !!msg.covering;
       fgFull = !!msg.fullscreen;
+      dbg('foreground ' + (msg.process || '?') + ' covering=' + fgCovering + ' fullscreen=' + fgFull);
       updateThin();
       updateFs();
       break;

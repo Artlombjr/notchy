@@ -182,7 +182,8 @@ public static class NotchyFg {
             StringBuilder sb = new StringBuilder(64);
             GetClassName(h, sb, 64);
             string cls = sb.ToString();
-            bool skip = (int)pid == parentPid || cls == "Progman" || cls == "WorkerW" || cls == "Shell_TrayWnd" || cls == "Shell_SecondaryTrayWnd" || IsIconic(h);
+            bool skip = (int)pid == parentPid || cls == "Progman" || cls == "WorkerW" || cls == "Shell_TrayWnd" || cls == "Shell_SecondaryTrayWnd" ||
+                cls == "XamlExplorerHostIslandWindow" || cls == "MultitaskingViewFrame" || cls == "ForegroundStaging" || cls == "Windows.UI.Core.CoreWindow" || IsIconic(h); // Alt+Tab, Task View, Start/Search: shell overlays, not full-screen apps
             if (!skip) {
                 RECT r;
                 bool ok = DwmGetWindowAttribute(h, 9, out r, 16) == 0 || GetWindowRect(h, out r);
