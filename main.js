@@ -387,12 +387,14 @@ function setAutostart(enabled) {
     const target = packaged ? process.execPath : 'wscript.exe';
     const args = packaged ? '' : '"' + vbs + '"';
     const workDir = packaged ? path.dirname(process.execPath) : path.dirname(vbs);
+    // PowerShell single-quoted strings: no escaping except '' for a quote (JSON.stringify's \" broke the command).
+    const q = (s) => "'" + String(s).replace(/'/g, "''") + "'";
     const ps = [
       '$ws = New-Object -ComObject WScript.Shell',
-      '$s = $ws.CreateShortcut(' + JSON.stringify(lnk) + ')',
-      '$s.TargetPath = ' + JSON.stringify(target),
-      '$s.Arguments = ' + JSON.stringify(args),
-      '$s.WorkingDirectory = ' + JSON.stringify(workDir),
+      '$s = $ws.CreateShortcut(' + q(lnk) + ')',
+      '$s.TargetPath = ' + q(target),
+      '$s.Arguments = ' + q(args),
+      '$s.WorkingDirectory = ' + q(workDir),
       '$s.WindowStyle = 7',
       '$s.Description = "Notchy"',
       '$s.Save()'
